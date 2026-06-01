@@ -58,4 +58,17 @@ RSpec.describe "Bookmark", type: :model do
     bookmark = Bookmark.new(attributes)
     expect(bookmark).not_to be_valid
   end
+
+  it "cannot add the same movie to the same list twice" do
+    Bookmark.create!(valid_attributes)
+    duplicate = Bookmark.new(valid_attributes)
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:movie_id]).to include("is already in this list")
+  end
+
+  it "allows the same movie on different lists" do
+    Bookmark.create!(valid_attributes)
+    other = Bookmark.new(comment: "Also great!", movie: titanic, list: comedy_list)
+    expect(other).to be_valid
+  end
 end
